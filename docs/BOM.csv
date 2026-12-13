@@ -1,0 +1,22 @@
+Assembly,Qty,References,Part or value,Package,Notes
+Fit,1,J1,9 V DC input,"2-way screw terminal, 5.00 mm",Pin 1 is 0 V. Pin 2 is +9 V.
+Fit,1,J2,3 V backup holder,"20 mm coin cell, 20.00 mm lead pitch",Check holder dimensions and positive contact position. Leave empty for initial testing.
+Fit,1,U1,78L05,"TO-92, 2.00 mm formed pitch",Pins 1 / 2 / 3 = OUT / GND / IN
+Fit,1,U2,AT89C2051,"DIP-20, 7.62 mm rows",Use a programmed MCU. Align the notch with the socket.
+Fit,1,U2,20-pin IC socket,"DIP-20, 7.62 mm rows",Shared footprint with U2. Fit the socket before inserting the MCU.
+Fit,1,Y1,12 MHz,"HC-49/S, 4.88 mm lead pitch",Through-hole quartz crystal
+Fit,1,S1,Momentary pushbutton,"6 x 6 mm, 6.50 x 4.50 mm leads",Normally open. The two pins in each horizontal row are common.
+Fit,3,"SMG1, SMG2, SMG3",0.36 in red dual display,"10-pin common anode, 2.54 mm pitch, 10.16 mm rows",Check the pin map before purchase. Pin 1 is at lower left.
+Fit,6,"Q1, Q2, Q3, Q4, Q5, Q6",S8550,"TO-92, 2.00 mm formed pitch",PNP. Pins 1 / 2 / 3 = E / B / C
+Fit,4,"D1, D2, D3, D4",Red LED,"3 mm, 2.54 mm lead pitch",Cathode at pin 1. Anode at the plus sign.
+Fit,3,"D5, D6, D7",1N4148,"DO-35, 7.62 mm lead pitch",Band at pin 1
+Fit,8,"R2, R4, R5, R6, R7, R8, R9, R10",470 ohm,"Axial 0207, 7.62 mm lead pitch",LED and segment current limiting
+Fit,1,R3,10 kohm,"Axial 0207, 7.62 mm lead pitch",Reset pull-down
+Fit,6,"R11, R12, R13, R14, R15, R16",4.7 kohm,"Axial 0207, 7.62 mm lead pitch",PNP base resistors
+Fit,1,C1,"220 uF, 16 V or higher","Radial, 8 mm diameter, 3.50 mm pitch",Electrolytic. Pin 1 is positive.
+Fit,3,"C2, C3, C5","10 uF, 10 V or higher","Radial, 5 mm diameter, 2.00 mm pitch",Electrolytic. Pin 1 is positive.
+Fit,1,C4,100 nF,"Ceramic disc, 5.00 mm pitch",Marking 104
+Fit,2,"C6, C7",30 pF,"Ceramic disc, 2.50 mm pitch",Crystal load capacitors
+Fit,1,L1,Insulated wire,14.00 mm hole spacing,Straight link between DRV3 and CA3
+Fit,1,L2,Insulated wire,19.00 mm hole spacing,Straight link between LED_RTN and GND
+DNP,1,R1,10 kohm,"Axial 0207, 7.62 mm lead pitch",Leave open. This resistor bypasses D7 and permits battery charging.
