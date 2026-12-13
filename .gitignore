@@ -10,6 +10,7 @@
 _autosave-*
 ~*
 fp-info-cache
+firmware/build/
 # System files
 Thumbs.db
 .DS_Store
