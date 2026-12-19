@@ -1,50 +1,63 @@
 # Digital Clock
 
-A 24-hour clock with six LED digits and one button to set the time. It runs on an AT89C2051 with a 12 MHz crystal.
+This little 24-hour clock shows hours, minutes and seconds on six red LED digits. You set it with a single button.
 
 ![Digital Clock PCB render](docs/Board.png)
+
+So far, the code has only been tested in an 8051 simulator. The board still needs a test run.
 
 ## Setting the time
 
 The clock starts at `00:00:00` after a reset.
 
-- **Tap S1** to add a minute and reset the seconds to zero.
-- **Hold S1 for two seconds** until the hours blink. Tap to add an hour.
-- **Hold S1 again for two seconds** to go back to normal.
+- **Minutes** — Tap the button (S1) to add a minute. Each tap also sets the seconds back to zero.
+- **Hours** — Hold the button for two seconds until the hours blink. Each tap now adds an hour. Hold it for another two seconds when you're done.
 
-## Firmware
+## Building one
 
-Flash [clock.hex](firmware/clock.hex) with a programmer that supports the AT89C2051. Verify the flash and put the chip in U2 with the power off. With the displays at the top, the notch faces left.
+Start with the [parts list](docs/BOM.csv) and [schematic](docs/Schematic.pdf). If you're ordering a board, you'll need the [Gerber and drill files](fabrication/Digital-Clock-v1.0.zip). You can also open the [project in KiCad](Digital%20Clock.kicad_pro) to make changes.
 
-If you change [clock.c](firmware/clock.c), rebuild from PowerShell with SDCC on your PATH. The HEX here was built with SDCC 4.5.0.
+Before ordering the displays, check the [pinout](#display-pinout) below. To check the fit, print the [board layout](docs/Board%20fit.pdf) at 100%. The scale bar should measure 50 mm. Lay the displays, switch, screw terminal and battery holder on the paper and see if the pins line up.
 
-```powershell
-.\firmware\build.ps1
-```
+### Soldering the board
 
-## PCB
+- L1 and L2 are short pieces of insulated wire. The holes are 14 mm apart for L1 and 19 mm apart for L2.
+- **Leave R1 empty.** A resistor there would bypass the diode at D7 and let current flow into the backup battery. See [Panasonic's battery safety guidance](https://energy.panasonic.com/dam/master/pdf/en/safety/Safety_Precautions_and_Usage_Guidance_Primary-Lithium_EN.pdf).
 
-The board is 90 × 65 mm, 1.6 mm thick, with all traces on the bottom. The four 3.2 mm mounting holes are on 84 × 59.5 mm centres.
+### Programming the chip
 
-- [KiCad project](Digital%20Clock.kicad_pro) and [schematic PDF](docs/Schematic.pdf)
-- [Parts list](docs/BOM.csv) and [full-size printout](docs/Board%20fit.pdf)
-- [Gerbers and drill files](fabrication/Digital-Clock-v1.0.zip)
+[clock.hex](firmware/clock.hex) is ready to use. Write it to the AT89C2051 with a compatible programmer, then use the programmer's verify option. Leave the chip out of the board for now.
 
-Print the board sheet at 100% and check the 50 mm scale bar with a ruler. Use the printout to check the display, switch, terminal and battery holder against the parts you plan to use.
+### Turning it on for the first time
 
-Fit L1 (14 mm) and L2 (19 mm). **Leave R1 empty.** It bypasses D7 and can feed current into the backup cell. [Panasonic battery guidance](https://energy.panasonic.com/dam/master/pdf/en/safety/Safety_Precautions_and_Usage_Guidance_Primary-Lithium_EN.pdf)
+1. Make sure the chip socket (U2) and battery holder (J2) are both empty.
+2. Connect 9 V DC to J1, with ground on pin 1 and +9 V on pin 2.
+3. Check the voltage at the regulator output and at the U2 socket.
+4. Turn off the power before you put the chip in U2. With the displays at the top of the board, the notch on the chip should face left.
 
-For the first power-up, leave J2 empty. J1 takes 9 V DC with ground on pin 1 and +9 V on pin 2. Check the regulator output and MCU supply before fitting U2. Check the MCU supply on battery power before relying on time retention.
+If you're using a backup battery, check the voltage at U2 with just the battery connected before you rely on it to keep time.
 
-The firmware has been checked in an 8051 simulator. The board still needs a bench test.
+## Board details
 
-### Display pinout
+The clock uses an AT89C2051 with a 12 MHz crystal. The board is 90 × 65 mm and 1.6 mm thick, with all the traces on the bottom. The four mounting holes are 3.2 mm in diameter, spaced 84 × 59.5 mm centre to centre.
 
-Use 10-pin common-anode displays with 2.54 mm pin pitch and 10.16 mm between rows. With the digits upright, pin 1 is at the bottom left. Pin 2 is unused. Pins 10 and 5 are the left and right digit anodes.
+## Display pinout
+
+Use three 10-pin, dual-digit common-anode displays, with 2.54 mm between pins and 10.16 mm between rows.
+
+With the digits upright, pin 1 is at the bottom left. Pin 10 is the anode for the left digit and pin 5 is the anode for the right. Pin 2 is unused.
 
 | Segment | A | B | C | D | E | F | G |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | Display pin | 3 | 9 | 8 | 6 | 7 | 4 | 1 |
 | AT89C2051 pin | 12 | 13 | 18 | 16 | 17 | 14 | 15 |
 
-From left to right, the digits use P3.0, P3.1, P3.2, P3.4, P3.3 and P3.5. S1 pulls P3.7 low. The separator LEDs are wired to the display supply.
+From left to right, the six digits use P3.0, P3.1, P3.2, P3.4, P3.3 and P3.5. Pressing S1 pulls P3.7 low. The separator LEDs are wired to the display supply.
+
+## Changing the code
+
+If you edit [clock.c](firmware/clock.c), you'll need SDCC on your PATH. The included HEX file was built with SDCC 4.5.0. To rebuild it, run this in PowerShell from the project folder.
+
+```powershell
+.\firmware\build.ps1
+```
