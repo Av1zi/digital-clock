@@ -1,6 +1,8 @@
 # digital clock
 
-hey! this is my 24-hour clock :) it has six red digits for the hours, minutes and seconds, and just one button to set the time.
+hey! i want to build a Nixie tube clock for my bedside table, but that's a pretty ambitious project. so i figured i'd start with a simpler clock and get some soldering practice in first :)
+
+this one's a 24-hour clock with six red LED digits for the hours, minutes and seconds. you set the whole thing with one button.
 
 ![KiCad render of the clock board with three pairs of digits](docs/Board.png)
 
