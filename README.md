@@ -1,63 +1,76 @@
-# Digital Clock
+# digital clock
 
-This little 24-hour clock shows hours, minutes and seconds on six red LED digits. You set it with a single button.
+hey! this is my 24-hour clock :) it has six red digits for the hours, minutes and seconds, and just one button to set the time.
 
-![Digital Clock PCB render](docs/Board.png)
+![KiCad render of the clock board with three pairs of digits](docs/Board.png)
 
-So far, the code has only been tested in an 8051 simulator. The board still needs a test run.
+that's a render from KiCad. so far the code has been tested in an 8051 simulator, and the board still needs its first hardware test.
 
-## Setting the time
+## *how do you set it with one button?*
 
-The clock starts at `00:00:00` after a reset.
+the clock starts at `00:00:00` after a reset. say you want to set it to `02:03`.
 
-- **Minutes** — Tap the button (S1) to add a minute. Each tap also sets the seconds back to zero.
-- **Hours** — Hold the button for two seconds until the hours blink. Each tap now adds an hour. Hold it for another two seconds when you're done.
+1. tap **S1** three times for the minutes. each tap also resets the seconds to zero.
+2. hold **S1** for two seconds. once the hours start blinking, let go and tap it twice.
+3. hold it for another two seconds and you're done!
 
-## Building one
+## *how it works*
 
-Start with the [parts list](docs/BOM.csv) and [schematic](docs/Schematic.pdf). If you're ordering a board, you'll need the [Gerber and drill files](fabrication/Digital-Clock-v1.0.zip). You can also open the [project in KiCad](Digital%20Clock.kicad_pro) to make changes.
+here's the fun bit. even when the clock reads `12:34:56`, only one digit is actually lit at a time. the chip lights up the 1, switches to the 2 a millisecond later, then the 3, and so on. it gets through all six in 6 milliseconds, so to your eyes they're all on together.
 
-Before ordering the displays, check the [pinout](#display-pinout) below. To check the fit, print the [board layout](docs/Board%20fit.pdf) at 100%. The scale bar should measure 50 mm. Lay the displays, switch, screw terminal and battery holder on the paper and see if the pins line up.
+the board was designed in [KiCad](https://www.kicad.org/) and the [code](firmware/clock.c) is written in C for an AT89C2051 running at 12 MHz. the same timer that switches the digits also keeps track of time and checks the button.
 
-### Soldering the board
+## *want to build one?*
 
-- L1 and L2 are short pieces of insulated wire. The holes are 14 mm apart for L1 and 19 mm apart for L2.
-- **Leave R1 empty.** A resistor there would bypass the diode at D7 and let current flow into the backup battery. See [Panasonic's battery safety guidance](https://energy.panasonic.com/dam/master/pdf/en/safety/Safety_Precautions_and_Usage_Guidance_Primary-Lithium_EN.pdf).
+grab the [parts list](docs/BOM.csv), [schematic](docs/Schematic.pdf) and [files for ordering the board](fabrication/Digital-Clock-v1.0.zip). if you want to change the layout, open the [project](Digital%20Clock.kicad_pro) in KiCad 10.
 
-### Programming the chip
+before buying the displays, check the [pinout](#display-pinout) below. you can also print the [board layout](docs/Board%20fit.pdf) at 100% and lay the parts on the paper. if the scale bar measures 50 mm, you can see whether the displays, button, screw terminal and battery holder line up with the holes.
 
-[clock.hex](firmware/clock.hex) is ready to use. Write it to the AT89C2051 with a compatible programmer, then use the programmer's verify option. Leave the chip out of the board for now.
+**leave R1 empty.** a resistor there would bypass D7 and let current flow into the backup battery. [Panasonic's battery safety guide](https://energy.panasonic.com/dam/master/pdf/en/safety/Safety_Precautions_and_Usage_Guidance_Primary-Lithium_EN.pdf) explains why that's a problem.
 
-### Turning it on for the first time
+L1 and L2 are just pieces of insulated wire. the holes are 14 mm apart for L1 and 19 mm apart for L2.
 
-1. Make sure the chip socket (U2) and battery holder (J2) are both empty.
-2. Connect 9 V DC to J1, with ground on pin 1 and +9 V on pin 2.
-3. Check the voltage at the regulator output and at the U2 socket.
-4. Turn off the power before you put the chip in U2. With the displays at the top of the board, the notch on the chip should face left.
+### getting it running
 
-If you're using a backup battery, check the voltage at U2 with just the battery connected before you rely on it to keep time.
+1. use a programmer that supports the AT89C2051 to write [clock.hex](firmware/clock.hex) to the chip. run the programmer's verify step and set the chip aside.
+2. leave the chip socket (U2) and battery holder (J2) empty. connect 9 V DC to J1 with ground on pin 1 and +9 V on pin 2.
+3. check the voltage at the regulator output and at the U2 socket.
+4. turn off the power, then put the chip in U2. with the displays at the top of the board, the notch on the chip should face left.
+5. turn the power back on. you should see the clock start counting from `00:00:00`.
 
-## Board details
+if you're using a backup battery, check the voltage at U2 with just the battery connected before relying on it to keep time.
 
-The clock uses an AT89C2051 with a 12 MHz crystal. The board is 90 × 65 mm and 1.6 mm thick, with all the traces on the bottom. The four mounting holes are 3.2 mm in diameter, spaced 84 × 59.5 mm centre to centre.
+### changing the code
 
-## Display pinout
+you can skip this part if you're using the included `clock.hex`. to build your own, install [SDCC](https://sdcc.sourceforge.net/) and make sure `sdcc` is on your PATH. the included file was built with version 4.5.0.
 
-Use three 10-pin, dual-digit common-anode displays, with 2.54 mm between pins and 10.16 mm between rows.
+in PowerShell, grab a copy of the project and run the build script.
 
-With the digits upright, pin 1 is at the bottom left. Pin 10 is the anode for the left digit and pin 5 is the anode for the right. Pin 2 is unused.
+```powershell
+git clone https://github.com/Av1zi/digital-clock.git
+cd digital-clock
+.\firmware\build.ps1
+```
+
+after editing [clock.c](firmware/clock.c), run that last command again to update `firmware/clock.hex`.
+
+## *board measurements and wiring*
+
+the board is 90 × 65 mm and 1.6 mm thick, with all the traces on the bottom. the four mounting holes are 3.2 mm in diameter, spaced 84 × 59.5 mm centre to centre.
+
+### display pinout
+
+use three 10-pin, dual-digit common-anode displays, with 2.54 mm between pins and 10.16 mm between rows.
+
+with the digits upright, pin 1 is at the bottom left. pin 10 is the anode for the left digit and pin 5 is the anode for the right. pin 2 is unused.
 
 | Segment | A | B | C | D | E | F | G |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | Display pin | 3 | 9 | 8 | 6 | 7 | 4 | 1 |
 | AT89C2051 pin | 12 | 13 | 18 | 16 | 17 | 14 | 15 |
 
-From left to right, the six digits use P3.0, P3.1, P3.2, P3.4, P3.3 and P3.5. Pressing S1 pulls P3.7 low. The separator LEDs are wired to the display supply.
+from left to right, the six digits use P3.0, P3.1, P3.2, P3.4, P3.3 and P3.5. pressing S1 pulls P3.7 low. the separator LEDs are wired to the display supply.
 
-## Changing the code
+## *AI disclosure*
 
-If you edit [clock.c](firmware/clock.c), you'll need SDCC on your PATH. The included HEX file was built with SDCC 4.5.0. To rebuild it, run this in PowerShell from the project folder.
-
-```powershell
-.\firmware\build.ps1
-```
+I used Codex to draft and edit this README.
