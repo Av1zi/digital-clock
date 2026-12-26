@@ -75,4 +75,4 @@ from left to right, the six digits use P3.0, P3.1, P3.2, P3.4, P3.3 and P3.5. pr
 
 ## *AI disclosure*
 
-I used Codex to draft and edit this README.
+Ai helped me fix typos and rewrite my bad english in the readme as well as in debugging my pcb and in the designing of the pcb 
